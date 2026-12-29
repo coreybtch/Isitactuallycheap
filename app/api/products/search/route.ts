@@ -5,10 +5,10 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const { env } = getCloudflareContext();
-  const runtime = env as unknown as Record<string, string | undefined>;
-  const url = runtime.SUPABASE_URL;
-  const key = runtime.SUPABASE_SERVICE_ROLE_KEY;
+  const context = getCloudflareContext();
+  const runtime = context.env as unknown as Record<string, string | undefined>;
+  const url = runtime.SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const key = runtime.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   const query = new URL(request.url).searchParams.get("q")?.trim();
 
   if (!url || !key) {
