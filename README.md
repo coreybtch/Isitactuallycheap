@@ -3,32 +3,51 @@
 A Next.js + Supabase starter for an independent UK price transparency platform.
 
 ## Current state
-This repository contains:
-- Responsive consumer-facing prototype UI.
-- Initial PostgreSQL schema.
-- Deterministic price-analysis function with minimum evidence threshold.
-- Health endpoint.
-- Protected placeholder cron ingestion endpoint.
-- Operating model, roadmap, cost gates and legal/trust checklist.
 
-It is **not a live production price comparison service**. It contains no approved retailer adapters, live product data, affiliate links, customer authentication, email delivery, alert scheduler, deployed infrastructure or production admin console. Demo records are illustrative only.
+The repository contains:
+- Consumer homepage with database-backed product search UI.
+- Server-side product search API at `/api/products/search?q=...`.
+- Initial PostgreSQL schema for products, retailers, offers, observations, alerts and affiliate clicks.
+- Deterministic price-analysis function with a minimum evidence threshold.
+- Health endpoint at `/api/health`.
+- Protected placeholder ingestion endpoint.
+
+The product search API is implemented but requires a configured Supabase project and populated catalogue. It does not create product data or connect retailer feeds by itself. No approved retailer adapters, customer authentication, email delivery, alert scheduler or production admin console are currently implemented. Do not describe this as a fully live price comparison service until those pieces are built and tested.
 
 ## Requirements
+
 - Node.js 20+
 - Supabase project
 - npm
 
+## Database setup
+
+1. Create a Supabase project.
+2. In Supabase, open SQL Editor and run the complete `supabase/schema.sql` file from this repository.
+3. In Supabase project settings, copy the Project URL and service-role key.
+4. In Cloudflare, open the `isitactuallycheap` Worker, then Settings → Variables and Secrets.
+5. Add:
+   - `NEXT_PUBLIC_SUPABASE_URL` = Supabase Project URL
+   - `SUPABASE_SERVICE_ROLE_KEY` = Supabase service-role key (secret)
+6. Redeploy the Worker after saving the variables.
+7. Check `/api/health`. It should report `databaseConfigured: true`.
+8. Add a small set of test products, retailers and offers through the Supabase Table Editor. Use only products and offer data you have permission to store and display.
+9. Test product search at `/api/products/search?q=...` and through the homepage.
+
+**Security:** Never put the service-role key in browser code, a public repository, screenshots or a public message. It bypasses row-level security and must remain a Worker secret. Do not enable public table access just to make search work; the search API accesses the database server-side.
+
 ## Local setup
+
 1. Copy `.env.example` to `.env.local`.
-2. Create a Supabase project.
-3. Run `supabase/schema.sql` in the Supabase SQL editor.
-4. Install dependencies: `npm install`.
-5. Start locally: `npm run dev`.
-6. Open `http://localhost:3000`.
+2. Add the Supabase Project URL and service-role key to the local environment file.
+3. Install dependencies: `npm install`.
+4. Start locally: `npm run dev`.
+5. Open `http://localhost:3000`.
 
-The homepage will run in demo mode. The health endpoint is `/api/health`.
+The health endpoint is `/api/health`.
 
-## Before connecting a retailer
+## Retailer data and permissions
+
 For each source, document:
 - Contract/programme approval.
 - Permitted API/feed usage.
@@ -38,34 +57,22 @@ For each source, document:
 - Historical storage/caching permissions.
 - Affiliate attribution and disclosure rules.
 
-Implement one adapter at a time. Do not add generic scraping as a substitute for permission.
+Implement one authorised adapter at a time. Do not use generic scraping as a substitute for permission. The ingestion endpoint remains a protected placeholder until an approved adapter exists.
 
 ## Deploy to Cloudflare Workers
-This project is prepared for Cloudflare Workers using the OpenNext adapter.
 
-1. Push the project files to a GitHub repository.
-2. In Cloudflare, open **Workers & Pages** and choose **Create application → Import a repository**.
-3. Connect GitHub and select this repository. Keep the project root as the repository root.
-4. Cloudflare Workers Builds should install dependencies and use the `wrangler.jsonc` configuration. If it asks for a build command, use `npx opennextjs-cloudflare build`; the deploy command is `npx wrangler deploy`.
-5. Add any required Supabase environment variables as Worker secrets/variables before enabling database-backed features.
+This project uses the OpenNext adapter for Cloudflare Workers.
 
-For local deployment instead, use Node.js 20+, run `npm install`, then `npm run preview` to test in the Workers runtime and `npm run deploy` to deploy. Cloudflare's free Workers plan currently includes 100,000 requests per day, subject to CPU and other limits. Check current pricing and limits before launch.
+The Worker is configured through `wrangler.jsonc`. If Cloudflare is connected to the GitHub repository for automatic builds, pushes to the configured production branch should trigger deployment. Verify the latest deployment in Cloudflare Workers & Pages before assuming a commit is live.
 
-This is a starter deployment only. It does not turn on live retailer feeds, customer accounts, email alerts or production affiliate tracking. Provision Supabase, set environment variables, apply migrations, and configure a scheduler to call `/api/cron/ingest` with `Authorization: Bearer <CRON_SECRET>` only after an approved adapter has been implemented.
-
-## Security
-- Never expose `SUPABASE_SERVICE_ROLE_KEY` in browser code.
-- Keep all privileged database access server-side.
-- Add RLS policies before exposing any database tables.
-- Add rate limiting and abuse protection to public search/alert endpoints.
-- Use a secret manager for production credentials.
-- Test backups and restore procedures.
+For local deployment, use Node.js 20+, run `npm install`, then `npm run preview` to test in the Workers runtime and `npm run deploy` to deploy.
 
 ## Next engineering milestones
-1. Add a server-side product search API and admin authentication.
-2. Implement the first authorised retailer feed adapter.
-3. Build product identity review and duplicate resolution.
-4. Persist price observations and expose evidence-backed history.
+
+1. Complete Supabase provisioning and secure environment configuration.
+2. Add an authenticated admin workflow for reviewing exact product identities and offers.
+3. Implement the first authorised retailer feed adapter.
+4. Persist timestamped price observations and expose evidence-backed history.
 5. Add affiliate redirects and conversion reconciliation.
 6. Add email price alerts with verification, unsubscribe and consent records.
-7. Add admin operations dashboard and monitoring.
+7. Add admin operations dashboard, rate limiting, monitoring and backup/restore tests.
