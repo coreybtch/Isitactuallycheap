@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const { env } = getCloudflareContext();
+  const runtime = env as unknown as Record<string, string | undefined>;
+  const url = runtime.NEXT_PUBLIC_SUPABASE_URL;
+  const key = runtime.SUPABASE_SERVICE_ROLE_KEY;
   const query = new URL(request.url).searchParams.get("q")?.trim();
 
   if (!url || !key) {
     return NextResponse.json(
-      { error: "Live product search is not configured yet. The database connection needs to be set up." },
+      { error: "Live product search is not configured yet. Check the Cloudflare production variables and secrets." },
       { status: 503 }
     );
   }
@@ -25,7 +28,7 @@ export async function GET(request: Request) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const pattern = `%${query.replace(/[%,]/g, " ").replace(/\s+/g, " ")}%`;
+  const pattern = `%${query.replace(/[%,]/g, " ").replace(/\\s+/g, " ")}%`;
   const { data: products, error } = await supabase
     .from("products")
     .select("id,name,brand,model,gtin,category,image_url,slug")
