@@ -4,13 +4,13 @@ import { createClient } from "@supabase/supabase-js";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const query = new URL(request.url).searchParams.get("q")?.trim();
 
   if (!url || !key) {
     return NextResponse.json(
-      { error: "Live product search is not configured yet. Check the Cloudflare build and runtime variables." },
+      { error: "Live product search is not configured yet. Check the Cloudflare runtime variables." },
       { status: 503 }
     );
   }
