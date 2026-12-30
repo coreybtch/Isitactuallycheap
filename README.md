@@ -23,16 +23,16 @@ The product search API is implemented but requires a configured Supabase project
 ## Database setup
 
 1. Create a Supabase project.
-2. In Supabase, open SQL Editor and run the complete `supabase/schema.sql` file from this repository.
-3. In Supabase project settings, copy the Project URL and service-role key.
-4. In Cloudflare, open the `isitactuallycheap` Worker, then Settings → Variables and Secrets.
-5. Add:
+2. In Supabase, open SQL Editor and run the complete `supabase/schema.sql` file from this repository.\n3. Then run `supabase/migrations/20261230140000_grant_backend_table_access.sql` in the SQL Editor. This grants the server-side `service_role` permission to read the catalogue tables without exposing them to public clients.
+4. In Supabase project settings, copy the Project URL and server-side secret key.
+5. In Cloudflare, open the `isitactuallycheap` Worker, then Settings → Variables and Secrets.
+6. Add:
    - `NEXT_PUBLIC_SUPABASE_URL` = Supabase Project URL
-   - `SUPABASE_SERVICE_ROLE_KEY` = Supabase service-role key (secret)
-6. Redeploy the Worker after saving the variables.
-7. Check `/api/health`. It should report `databaseConfigured: true`.
-8. Add a small set of test products, retailers and offers through the Supabase Table Editor. Use only products and offer data you have permission to store and display.
-9. Test product search at `/api/products/search?q=...` and through the homepage.
+   - `SUPABASE_SERVICE_ROLE_KEY` = Supabase Supabase secret key (server-side; never publish it)
+7. Redeploy the Worker after saving the variables.
+8. Check `/api/health`. It should report `databaseConfigured: true`.
+9. Add a small set of test products, retailers and offers through the Supabase Table Editor. Use only products and offer data you have permission to store and display.
+10. Test product search at `/api/products/search?q=...` and through the homepage.
 
 **Security:** Never put the service-role key in browser code, a public repository, screenshots or a public message. It bypasses row-level security and must remain a Worker secret. Do not enable public table access just to make search work; the search API accesses the database server-side.
 
