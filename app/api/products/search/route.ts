@@ -4,11 +4,22 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const dynamic = "force-dynamic";
 
+function readBinding(runtime: Record<string, unknown>, expected: string): string | undefined {
+  const direct = runtime[expected];
+  if (typeof direct === "string" && direct.trim()) return direct.trim();
+  const normalizedExpected = expected.replace(/[^a-z0-9]/gi, "").toLowerCase();
+  const match = Object.entries(runtime).find(([name, value]) =>
+    name.replace(/[^a-z0-9]/gi, "").toLowerCase() === normalizedExpected &&
+    typeof value === "string" && value.trim()
+  );
+  return match?.[1] as string | undefined;
+}
+
 export async function GET(request: Request) {
   const context = getCloudflareContext();
-  const runtime = context.env as unknown as Record<string, string | undefined>;
-  const url = runtime.SUPABASE_URL ?? process.env.SUPABASE_URL;
-  const key = runtime.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const runtime = context.env as unknown as Record<string, unknown>;
+  const url = readBinding(runtime, "SUPABASE_URL") ?? process.env.SUPABASE_URL;
+  const key = readBinding(runtime, "SUPABASE_SERVICE_ROLE_KEY") ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
   const query = new URL(request.url).searchParams.get("q")?.trim();
 
   if (!url || !key) {
@@ -37,7 +48,7 @@ export async function GET(request: Request) {
     .limit(20);
 
   if (error) {
-    return NextResponse.json({ error: "Product search is temporarily unavailable.", diagnosticCode: error.code ?? null, diagnosticMessage: error.message }, { status: 500 });
+    return NextResponse.json({ error: "Product search is temporarily unavailable.", diagnosticCode: error.code ?? null }, { status: 500 });
   }
   if (!products?.length) return NextResponse.json({ products: [] });
 
