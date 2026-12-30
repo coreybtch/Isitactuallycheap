@@ -49,7 +49,7 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error("Supabase product search failed", { code: error.code ?? null, message: error.message, details: error.details, hint: error.hint });
-    return NextResponse.json({ error: "Product search is temporarily unavailable.", diagnosticCode: error.code ?? null }, { status: 500 });
+    return NextResponse.json({ error: "Product search is temporarily unavailable.", diagnosticCode: error.code ?? null, diagnosticMessage: error.message }, { status: 500 });
   }
   if (!products?.length) return NextResponse.json({ products: [] });
 
