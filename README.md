@@ -76,3 +76,21 @@ For local deployment, use Node.js 20+, run `npm install`, then `npm run preview`
 5. Add affiliate redirects and conversion reconciliation.
 6. Add email price alerts with verification, unsubscribe and consent records.
 7. Add admin operations dashboard, rate limiting, monitoring and backup/restore tests.
+
+
+## eBay UK live listing search
+
+An official eBay Browse API adapter is available at:
+
+`/api/retailers/ebay/search?q=search-term`
+
+It uses eBay's OAuth client-credentials flow and searches the UK marketplace for fixed-price listings located in Great Britain. It returns listing-level prices and seller information. These are marketplace listings, **not** automatically verified exact-product matches, a complete retailer comparison, or a historical price verdict.
+
+To enable it:
+1. Create an application in the eBay Developers Program and obtain the production Application (Client ID) and Cert ID (Client Secret).
+2. In Cloudflare Worker settings, add these as encrypted secrets:
+   - `EBAY_CLIENT_ID`
+   - `EBAY_CLIENT_SECRET`
+3. Deploy the Worker, then test `/api/retailers/ebay/search?q=iphone`.
+
+Never place eBay credentials in browser code or commit them to GitHub. The adapter currently searches on demand; it does not yet persist listings or create price-history observations. Before using listings commercially, review eBay's current API terms and eBay Partner Network requirements. eBay Browse API documentation: https://developer.ebay.com/api-docs/buy/browse_api
