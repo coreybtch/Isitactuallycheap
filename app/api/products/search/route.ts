@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     .limit(20);
 
   if (error) {
-    return NextResponse.json({ error: "Product search is temporarily unavailable." }, { status: 500 });
+    return NextResponse.json({ error: "Product search is temporarily unavailable.", diagnosticCode: error.code ?? null, diagnosticMessage: error.message }, { status: 500 });
   }
   if (!products?.length) return NextResponse.json({ products: [] });
 
